@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>月薪喵 · 圣诞特别版</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #111828;
+    --line: #243049;
+    --fg: #d7e2f5;
+    --dim: #6b7a99;
+    --red: #e5383b;
+    --green: #2fb457;
+    --gold: #ffd166;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Cascadia Mono",
+                 "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace;
+    overflow: hidden; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none;
+  }
+  #app {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  /* 顶部彩灯串 */
+  #lights { position: relative; height: 26px; flex: 0 0 auto; overflow: hidden; }
+  #lights .wire {
+    position: absolute; left: -5%; right: -5%; top: 6px; height: 14px;
+    border-bottom: 2px solid #1d2942; border-radius: 50%;
+  }
+  #lights .bulb {
+    position: absolute; top: 13px; width: 10px; height: 13px; border-radius: 50% 50% 45% 45%;
+    transform: translateX(-50%);
+    animation: twinkle 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    0%   { opacity: .35; filter: brightness(.7); }
+    100% { opacity: 1;   filter: brightness(1.5) drop-shadow(0 0 6px currentColor); }
+  }
+
+  /* 终端窗口 */
+  #term {
+    flex: 1 1 auto; min-height: 0; margin: 0 8px 8px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,.45);
+  }
+  #bar {
+    flex: 0 0 auto; height: 30px; display: flex; align-items: center; gap: 7px;
+    padding: 0 12px; background: #172034; border-bottom: 1px solid var(--line);
+    font-size: 12px; color: var(--dim);
+  }
+  #bar i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+  #bar .r { background: #ff5f57; } #bar .y { background: #febc2e; } #bar .g { background: #28c840; }
+  #bar span { margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  #stage { position: relative; flex: 1 1 auto; min-height: 0; }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  #code {
+    position: absolute; inset: 0; margin: 0; padding: 12px 14px;
+    font: inherit; font-size: 12px; line-height: 1.5; color: #9fb3d9;
+    white-space: pre-wrap; word-break: break-all; overflow: hidden;
+    display: none; background: var(--panel);
+  }
+  #code b { color: var(--gold); font-weight: 400; }
+  #code .cur { background: var(--fg); color: var(--panel); }
+
+  #foot {
+    flex: 0 0 auto; height: 26px; display: flex; align-items: center;
+    justify-content: center; gap: 10px; font-size: 13px; color: #5d6c8c;
+    border-top: 1px solid #1a2338; padding: 0 8px; white-space: nowrap;
+  }
+  #foot .msg { overflow: hidden; text-overflow: ellipsis; }
+  #foot .xmas { color: #b23a46; }
+  #foot .fps { color: #2c3852; font-variant-numeric: tabular-nums; }
+
+  #ctrl {
+    flex: 0 0 auto; display: flex; gap: 8px; padding: 0 8px 10px;
+  }
+  #ctrl button {
+    flex: 1 1 0; min-width: 0; height: 40px; border-radius: 10px;
+    border: 1px solid var(--line); background: #172034; color: var(--fg);
+    font: inherit; font-size: 13px; cursor: pointer;
+  }
+  #ctrl button:active { background: #22304d; }
+  #ctrl button.on { border-color: var(--gold); color: var(--gold); }
+
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+
+  #start {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+    background: rgba(11,16,32,.94); z-index: 20; text-align: center; padding: 24px;
+  }
+  #start h1 { margin: 0; font-size: 22px; letter-spacing: 2px; }
+  #start p { margin: 0; font-size: 13px; color: var(--dim); line-height: 1.7; }
+  #start button {
+    margin-top: 6px; height: 48px; padding: 0 30px; border-radius: 24px;
+    border: 0; background: var(--red); color: #fff; font: inherit; font-size: 16px;
+    letter-spacing: 1px; cursor: pointer;
+  }
+  #start .tip { font-size: 12px; color: #4b5878; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="lights"></div>
+  <div id="term">
+    <div id="bar"><i class="r"></i><i class="y"></i><i class="g"></i><span id="title">tban-cat — 圣诞特别版</span></div>
+    <div id="stage">
+      <canvas id="view"></canvas>
+      <pre id="code"></pre>
+    </div>
+    <div id="foot"><span class="msg" id="msg">我真的特别爱你</span><span class="xmas">· 圣诞快乐</span><span class="fps" id="fps"></span></div>
+  </div>
+  <div id="ctrl">
+    <button id="bNext">换一只</button>
+    <button id="bCode">看代码</button>
+    <button id="bMusic">音乐 开</button>
+  </div>
+</div>
+
+<div id="start">
+  <h1>月薪喵 · 圣诞特别版</h1>
+  <p>终端小猫动画 + 圣诞帽 + 飘雪<br>用代码把像素渲染成字符块</p>
+  <button id="bStart">▶ 点击开始</button>
+  <div class="tip">手机浏览器需要点一下才能播放音乐</div>
+</div>
+
+<canvas id="snow"></canvas>
+<audio id="bgm" loop preload="auto"></audio>
+
+<script>
+/*__ASSETS__*/
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var META = window.__META__;
+  var SHEETS = window.__SHEETS__;      // key -> dataURL
+  var MUSIC = window.__MUSIC__;
+  var ORDER = ["cat", "maltese", "kuromi"];
+  var LABEL = { cat: "月薪喵", maltese: "马尔济斯", kuromi: "酷洛米" };
+  var MESSAGE = "我真的特别爱你";
+
+  var view = document.getElementById("view");
+  var vctx = view.getContext("2d");
+  var codeEl = document.getElementById("code");
+  var fpsEl = document.getElementById("fps");
+  var msgEl = document.getElementById("msg");
+  var bgm = document.getElementById("bgm");
+  var bMusic = document.getElementById("bMusic");
+  var bCode = document.getElementById("bCode");
+
+  var images = {};      // key -> HTMLImageElement
+  var frameCache = {};  // key -> [canvas]
+  var current = "cat";
+  var frameIndex = 0;
+  var nextAt = 0;
+  var showFps = false;
+  var codeMode = false;
+  var musicOn = true;
+  var fpsTimes = [];
+
+  /* ---------- 圣诞帽：画进像素层，和小猫一起被渲染成字符块 ---------- */
+  var HAT_RED = [214, 40, 57];
+  var HAT_RED_D = [168, 26, 44];
+  var HAT_WHITE = [255, 255, 255];
+  var HAT_WHITE_D = [220, 228, 240];
+
+  function plot(data, W, H, x, y, c, a) {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    var i = (y * W + x) * 4;
+    data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = a;
+  }
+
+  function drawHat(data, W, H, cx, top, hatW) {
+    var brimH = Math.max(3, Math.round(hatW * 0.16));
+    var brimX0 = cx - hatW / 2;
+    var brimY0 = top - brimH * 0.4;
+    var bodyH = Math.round(hatW * 0.95);
+    var tipX = cx + hatW * 0.28;
+    var tipY = brimY0 - bodyH;
+
+    for (var i = 0; i < bodyH; i++) {
+      var t = i / bodyH;
+      var y = brimY0 - i;
+      var half = (hatW / 2) * Math.pow(1 - t, 0.75);
+      var center = cx + (tipX - cx) * Math.pow(t, 1.3);
+      var col = (Math.floor(i / 3) % 2 === 0) ? HAT_RED : HAT_RED_D;
+      for (var x = Math.floor(center - half); x <= Math.ceil(center + half); x++) {
+        plot(data, W, H, x, y, col, 255);
+      }
+    }
+    var r = Math.max(3, Math.round(hatW * 0.13));
+    for (var dy = -r; dy <= r * 1.5; dy++) {
+      for (var dx = -r; dx <= r; dx++) {
+        var d = (dx * dx) / (r * r) + (dy * dy) / (r * 1.25 * r * 1.25);
+        if (d <= 1) plot(data, W, H, tipX + dx, tipY + dy * 0.9, (dy > r * 0.4) ? HAT_WHITE_D : HAT_WHITE, 255);
+      }
+    }
+    for (var by = 0; by <= brimH; by++) {
+      var inset = (by < brimH * 0.3 || by > brimH * 0.7) ? brimH * 0.35 : 0;
+      for (var bx = Math.ceil(brimX0 + inset); bx <= brimX0 + hatW - inset; bx++) {
+        var c = (by > brimH * 0.55) ? HAT_WHITE_D : HAT_WHITE;
+        plot(data, W, H, bx, brimY0 + by, c, 255);
+      }
+    }
+  }
+
+  /* ---------- 字符块渲染：每个字符格 = 1 像素宽 × 2 像素高 ---------- */
+  var PAD = 96;         // 顶部留给圣诞帽的像素
+  var s = 2;            // 一个源像素 = s 个设备像素（整数，避免接缝）
+  var dpr = 1;
+
+  function buildFrames(key) {
+    var m = META[key];
+    var img = images[key];
+    if (!img) return [];
+    if (frameCache[key]) return frameCache[key];
+
+    var W = m.w, H = m.h + PAD;
+    var out = [];
+    var tmp = document.createElement("canvas");
+    tmp.width = W; tmp.height = H;
+    var tctx = tmp.getContext("2d", { willReadFrequently: true });
+
+    for (var f = 0; f < m.frames; f++) {
+      tctx.clearRect(0, 0, W, H);
+      tctx.imageSmoothingEnabled = false;
+      tctx.drawImage(img, (f % m.cols) * m.w, Math.floor(f / m.cols) * m.h, m.w, m.h, 0, PAD, m.w, m.h);
+
+      var anchors = m.anchors[f] || [];
+      if (anchors.length) {
+        var px = tctx.getImageData(0, 0, W, H);
+        for (var a = 0; a < anchors.length; a++) {
+          var an = anchors[a];
+          drawHat(px.data, W, H, an.x, PAD + an.y + 2, Math.max(22, an.w * 0.44));
+        }
+        tctx.putImageData(px, 0, 0);
+      }
+
+      var data = tctx.getImageData(0, 0, W, H).data;
+      var fc = document.createElement("canvas");
+      fc.width = W * s; fc.height = H * s;
+      var ctx = fc.getContext("2d");
+      var rows = Math.ceil(H / 2);
+
+      for (var ry = 0; ry < rows; ry++) {
+        var y0 = ry * 2, y1 = y0 + 1;
+        var runTop = -1, runBot = -1, runStart = 0;
+        for (var x = 0; x <= W; x++) {
+          var top = -1, bot = -1;
+          if (x < W) {
+            var i0 = (y0 * W + x) * 4, i1 = (y1 * W + x) * 4;
+            if (data[i0 + 3] >= 128) top = (data[i0] << 16) | (data[i0 + 1] << 8) | data[i0 + 2];
+            if (y1 < H && data[i1 + 3] >= 128) bot = (data[i1] << 16) | (data[i1 + 1] << 8) | data[i1 + 2];
+          }
+          if (top !== runTop || bot !== runBot || x === W) {
+            if (x > runStart && (runTop !== -1 || runBot !== -1)) {
+              var dx = runStart * s, dw = (x - runStart) * s;
+              if (runBot !== -1) {
+                ctx.fillStyle = "#" + ("000000" + runBot.toString(16)).slice(-6);
+                ctx.fillRect(dx, y0 * s + s, dw, s);
+              }
+              if (runTop !== -1) {
+                ctx.fillStyle = "#" + ("000000" + runTop.toString(16)).slice(-6);
+                ctx.fillRect(dx, y0 * s, dw, s);
+              }
+            }
+            runTop = top; runBot = bot; runStart = x;
+          }
+        }
+      }
+      out.push(fc);
+    }
+    frameCache[key] = out;
+    return out;
+  }
+
+  /* ---------- 布局：按可用宽高选合适的像素边长 ---------- */
+  function layout() {
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var stage = document.getElementById("stage");
+    var aw = stage.clientWidth, ah = stage.clientHeight;
+    if (aw < 2 || ah < 2) return;
+    view.width = Math.round(aw * dpr);
+    view.height = Math.round(ah * dpr);
+
+    var m = META[current];
+    var W = m.w, H = m.h + PAD;
+    var c = Math.max(1, Math.min(Math.floor(view.width / W),
+                                 Math.floor(view.height / H),
+                                 Math.round(4 * dpr)));
+    if (c !== s || !frameCache[current]) {
+      s = c;
+      for (var k in frameCache) delete frameCache[k];
+    }
+    frameIndex = 0;
+    nextAt = 0;
+  }
+
+  /* ---------- 主循环 ---------- */
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (codeMode) return;
+
+    var frames = buildFrames(current);
+    if (!frames.length) return;
+    var m = META[current];
+
+    if (!nextAt) nextAt = now;
+    if (now >= nextAt) {
+      var dur = m.durations[frameIndex % m.durations.length] || 80;
+      frameIndex = (frameIndex + 1) % frames.length;
+      nextAt = now + dur;
+      if (nextAt < now - 200) nextAt = now;
+
+      vctx.setTransform(1, 0, 0, 1, 0, 0);
+      vctx.clearRect(0, 0, view.width, view.height);
+      var fc = frames[frameIndex];
+      var ox = Math.round((view.width - fc.width) / 2);
+      var oy = Math.round((view.height - fc.height) / 2);
+      vctx.drawImage(fc, ox, oy);
+    }
+
+    if (showFps) {
+      fpsTimes.push(now);
+      while (fpsTimes.length && now - fpsTimes[0] > 1000) fpsTimes.shift();
+      var fps = fpsTimes.length > 1 ? (fpsTimes.length - 1) * 1000 / (now - fpsTimes[0]) : 0;
+      fpsEl.textContent = fps.toFixed(0) + " FPS";
+    }
+  }
+
+  /* ---------- 打字机：把渲染代码敲进终端 ---------- */
+  var CODE_LINES = [
+    "$ python3 main.py --gif cat.GIF --music music.mp3",
+    "",
+    "def render(pixels, W, H):",
+    "    for y in range(0, H, 2):          # 一个字符格 = 2 行像素",
+    "        for x in range(W):",
+    "            top, bottom = pixels[x, y], pixels[x, y + 1]",
+    "            if top[3] >= 128 and bottom[3] >= 128:",
+    "                emit('▀', fg=top, bg=bottom)   # 上半块",
+    "            elif top[3] >= 128:",
+    "                emit('▀', fg=top)",
+    "            elif bottom[3] >= 128:",
+    "                emit('▄', fg=bottom)",
+    "            else:",
+    "                emit(' ')",
+    "",
+    "# 圣诞帽也画进像素层，和小猫一起被渲染成字符块",
+    "for anchor in anchors[frame]:",
+    "    draw_hat(anchor.x, anchor.y, anchor.w * 0.44)",
+    "",
+    "$ running ...  # 我真的特别爱你"
+  ];
+  var typing = null;
+  var autoTimer = null;
+
+  function startTyping() {
+    codeMode = true;
+    codeEl.style.display = "block";
+    bCode.classList.add("on");
+    var full = CODE_LINES.join("\n");
+    var i = 0;
+    clearInterval(typing);
+    typing = setInterval(function () {
+      i += 2;
+      if (i >= full.length) {
+        i = full.length;
+        clearInterval(typing);
+        typing = null;
+      }
+      var shown = full.slice(0, i).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      codeEl.innerHTML = shown + '<span class="cur"> </span>';
+      codeEl.scrollTop = codeEl.scrollHeight;
+    }, 28);
+  }
+
+  function stopTyping() {
+    clearInterval(typing);
+    clearTimeout(autoTimer);
+    typing = null;
+    autoTimer = null;
+    codeMode = false;
+    codeEl.style.display = "none";
+    bCode.classList.remove("on");
+    frameIndex = 0;
+    nextAt = 0;
+  }
+
+  /* ---------- 雪花 ---------- */
+  var snow = document.getElementById("snow");
+  var sctx = snow.getContext("2d");
+  var flakes = [];
+
+  function initSnow() {
+    snow.width = window.innerWidth;
+    snow.height = window.innerHeight;
+    var n = Math.round(Math.min(110, Math.max(50, snow.width / 7)));
+    flakes = [];
+    for (var i = 0; i < n; i++) {
+      flakes.push({
+        x: Math.random() * snow.width,
+        y: Math.random() * snow.height,
+        r: 1 + Math.random() * 2.2,
+        vy: 0.35 + Math.random() * 0.9,
+        vx: (Math.random() - 0.5) * 0.5,
+        p: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function drawSnow(t) {
+    sctx.clearRect(0, 0, snow.width, snow.height);
+    sctx.fillStyle = "rgba(255,255,255,.92)";
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(t / 900 + f.p) * 0.35;
+      if (f.y > snow.height + 4) { f.y = -4; f.x = Math.random() * snow.width; }
+      if (f.x < -4) f.x = snow.width + 4;
+      if (f.x > snow.width + 4) f.x = -4;
+      sctx.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(t / 1200 + f.p));
+      sctx.beginPath();
+      sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    sctx.globalAlpha = 1;
+    requestAnimationFrame(drawSnow);
+  }
+
+  /* ---------- 彩灯串 ---------- */
+  function buildLights() {
+    var box = document.getElementById("lights");
+    var wire = document.createElement("div");
+    wire.className = "wire";
+    box.appendChild(wire);
+    var colors = ["#ff5f57", "#ffd166", "#2fb457", "#4cc9f0", "#ff8fab"];
+    var n = Math.max(8, Math.round(window.innerWidth / 34));
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement("div");
+      b.className = "bulb";
+      b.style.left = ((i + 0.5) / n * 100) + "%";
+      b.style.color = colors[i % colors.length];
+      b.style.background = colors[i % colors.length];
+      b.style.animationDelay = (-(i * 0.37) % 1.6) + "s";
+      box.appendChild(b);
+    }
+  }
+
+  /* ---------- 加载 ---------- */
+  function loadAll(done) {
+    var left = ORDER.length;
+    ORDER.forEach(function (key) {
+      var img = new Image();
+      img.onload = img.onerror = function () {
+        images[key] = (img.naturalWidth ? img : null);
+        if (--left === 0) done();
+      };
+      img.src = SHEETS[key];
+    });
+    if (MUSIC) bgm.src = MUSIC;
+  }
+
+  function setCurrent(key) {
+    current = key;
+    document.getElementById("title").textContent = "tban-cat — " + LABEL[key];
+    layout();
+  }
+
+  function startMusic() {
+    if (!musicOn || !bgm.src) return;
+    var p = bgm.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  /* ---------- 事件 ---------- */
+  document.getElementById("bStart").addEventListener("click", function () {
+    document.getElementById("start").classList.add("hide");
+    startMusic();
+    startTyping();
+    autoTimer = setTimeout(function () { if (codeMode) stopTyping(); }, 9000);
+  });
+
+  document.getElementById("bNext").addEventListener("click", function () {
+    var i = ORDER.indexOf(current);
+    setCurrent(ORDER[(i + 1) % ORDER.length]);
+    if (codeMode) stopTyping();
+  });
+
+  bCode.addEventListener("click", function () {
+    clearTimeout(autoTimer);
+    if (codeMode) stopTyping(); else startTyping();
+  });
+
+  bMusic.addEventListener("click", function () {
+    musicOn = !musicOn;
+    bMusic.textContent = musicOn ? "音乐 开" : "音乐 关";
+    bMusic.classList.toggle("on", !musicOn);
+    if (musicOn) startMusic(); else bgm.pause();
+  });
+
+  msgEl.addEventListener("dblclick", function () {
+    showFps = !showFps;
+    if (!showFps) fpsEl.textContent = "";
+  });
+
+  window.addEventListener("resize", function () {
+    initSnow();
+    layout();
+  });
+
+  window.addEventListener("orientationchange", function () {
+    setTimeout(function () { initSnow(); layout(); }, 200);
+  });
+
+  /* ---------- 启动 ---------- */
+  buildLights();
+  initSnow();
+  requestAnimationFrame(drawSnow);
+  loadAll(function () {
+    // ?c=maltese / ?c=kuromi 指定开场角色
+    var want = (location.search.match(/[?&]c=([a-z]+)/) || [])[1];
+    setCurrent(ORDER.indexOf(want) >= 0 ? want : current);
+    requestAnimationFrame(tick);
+    // ?demo 直接跳过开始遮罩（不播音乐），方便截图/自查
+    if (/[?&]demo\b/.test(location.search)) {
+      document.getElementById("start").classList.add("hide");
+      if (/[?&]code\b/.test(location.search)) startTyping();
+    }
+  });
+})();
+</script>
+</body>
+</html>
