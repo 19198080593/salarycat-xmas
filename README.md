@@ -4,9 +4,16 @@
 等同终端 TrueColor 半块渲染），再加圣诞帽、飘雪、彩灯串。单个 `index.html` 自包含，
 手机浏览器直接打开就能跑，也能直接把文件发给别人。
 
+## 两个版本
+
+| 文件 | 体积 | 内容 |
+| --- | --- | --- |
+| `index.html` | 约 5.7 MB | 3 只角色（月薪喵 / 马尔济斯 / 酷洛米）+ 112k 音乐 |
+| `index-lite.html` | 约 2.8 MB | 2 只角色（月薪喵 / 马尔济斯）+ 96k 音乐，发文件更顺 |
+
 ## 怎么看
 
-- 手机/电脑浏览器打开 `index.html`（或 GitHub Pages 链接）
+- 手机/电脑浏览器打开 `index.html` 或 `index-lite.html`（或 GitHub Pages 链接）
 - 点「▶ 点击开始」——手机浏览器必须有一次点击才允许播放音乐
 - 底部按钮：`换一只`（月薪喵 / 马尔济斯 / 酷洛米）、`看代码`（把渲染代码敲进终端）、`音乐 开/关`
 - 双击底部那行字可显示 FPS
@@ -26,6 +33,7 @@
 ```bash
 python tools/prep_frames.py   # GIF -> build/雪碧图 + build/meta.json（含头顶锚点）
 python tools/build.py         # 模板 + 资源 -> index.html（单文件，base64 内嵌）
+python tools/build.py --lite  # -> index-lite.html（只含 cat + maltese，音乐 96k）
 ```
 
 依赖：Python 3.10+、Pillow；`build.py` 会用 ffmpeg 把 mp3 压到 112kbps，没有 ffmpeg 时直接用原文件。

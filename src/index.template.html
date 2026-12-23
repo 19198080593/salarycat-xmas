@@ -152,7 +152,7 @@
   var META = window.__META__;
   var SHEETS = window.__SHEETS__;      // key -> dataURL
   var MUSIC = window.__MUSIC__;
-  var ORDER = ["cat", "maltese", "kuromi"];
+  var ORDER = Object.keys(META);          // 轻量版只含部分角色
   var LABEL = { cat: "月薪喵", maltese: "马尔济斯", kuromi: "酷洛米" };
   var MESSAGE = "我真的特别爱你";
 
@@ -480,7 +480,7 @@
 
   function setCurrent(key) {
     current = key;
-    document.getElementById("title").textContent = "tban-cat — " + LABEL[key];
+    document.getElementById("title").textContent = "tban-cat — " + (LABEL[key] || key);
     layout();
   }
 
