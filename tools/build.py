@@ -24,7 +24,7 @@ MUSIC_SRC = ASSETS / "music.mp3"
 MUSIC_WEB = BUILD / "music_web.mp3"
 MUSIC_BITRATE = "112k"
 LITE_BITRATE = "96k"
-LITE_KEYS = ("cat", "maltese")
+LITE_KEYS = ("cat", "maltese", "love")
 
 
 def b64(path: Path) -> str:

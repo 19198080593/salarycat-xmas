@@ -20,11 +20,14 @@ MAX_SHEET_WIDTH = 2400
 # key -> (源文件, 目标宽度, 锚点模式)
 #   "auto"  : 自动检测透明内容顶部（单头）
 #   "multi" : 按列聚类检测多个头（并排多只）
+#   "body"  : 跳过头顶上方零散飘动的小元素，只认主体顶部
+#   "fur"   : 按发色追踪头顶，避开飘动的爱心等非头发元素
 #   固定比例 : 整幅不透明背景时手工指定 (x比例, y比例, 帽宽比例)
 JOBS: dict[str, tuple[str, int, object]] = {
     "cat": ("cat.GIF", 168, "auto"),
     "maltese": ("maltese.gif", 200, "multi"),
     "kuromi": ("kuromi-1-8.gif", 220, (0.50, 0.20, 0.30)),
+    "love": ("love.gif", 190, "fur"),    # 头顶有飘动的爱心，按发色追踪头部
 }
 
 
@@ -93,8 +96,75 @@ def _cluster_top(alpha: Image.Image, box, cluster, band_ratio: float) -> float:
     return sum_x / total, (min_y if min_y is not None else top)
 
 
+def _body_top(alpha: Image.Image):
+    """从底往上找主体顶部：跳过零散飘动的小元素（如爱心）。
+
+    做法：逐行统计不透明像素数，取「达到最大行像素数 25%」的第一行作为头顶。
+    """
+    w, h = alpha.size
+    px = alpha.load()
+    rows = []
+    for y in range(h):
+        c = 0
+        for x in range(w):
+            if px[x, y] > 128:
+                c += 1
+        rows.append(c)
+    peak = max(rows) if rows else 0
+    if not peak:
+        return None
+    thresh = peak * 0.25
+    top = next((y for y in range(h) if rows[y] >= thresh), 0)
+    # 头顶那一段的横向质心
+    band = max(2, int((h - top) * 0.22))
+    total = 0.0
+    sum_x = 0.0
+    left, right = w, -1
+    for y in range(top, min(h, top + band)):
+        for x in range(w):
+            if px[x, y] > 128:
+                total += 1
+                sum_x += x
+                left = min(left, x)
+                right = max(right, x)
+    if not total:
+        return None
+    return {"x": sum_x / total, "y": float(top), "w": float(right - left + 1)}
+
+
+def _fur_top(frame: Image.Image):
+    """按发色追踪头顶：避开飘动的爱心（红/粉）和白色身体，只认棕色头发。
+
+    爱心版动作幅度大（举手、跳起），头顶位置逐帧变化是真实动作，帽子跟随即可。
+    """
+    w, h = frame.size
+    px = frame.load()
+    xs: list[int] = []
+    ys: list[int] = []
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a > 128 and 150 < r < 235 and 120 < g < 200 and 90 < b < 170 and (r - b) > 40:
+                xs.append(x)
+                ys.append(y)
+    if len(ys) < 50:
+        return None
+    top = min(ys)
+    span = max(ys) - top
+    band = max(4, int(span * 0.25))
+    sel = [xs[i] for i in range(len(ys)) if ys[i] < top + band]
+    left, right = min(sel), max(sel)
+    return {"x": sum(sel) / len(sel), "y": float(top), "w": float(right - left + 1)}
+
+
 def head_anchors(frame: Image.Image, mode) -> list[dict[str, float]]:
     w, h = frame.size
+    if mode == "fur":
+        found = _fur_top(frame)
+        return [found] if found else [{"x": w / 2, "y": 0.0, "w": w * 0.4}]
+    if mode == "body":
+        found = _body_top(frame.getchannel("A"))
+        return [found] if found else [{"x": w / 2, "y": 0.0, "w": w * 0.4}]
     if isinstance(mode, tuple):
         fx, fy, fw = mode
         return [{"x": w * fx, "y": h * fy, "w": w * fw}]
