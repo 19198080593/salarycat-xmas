@@ -98,6 +98,15 @@
 
   #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
 
+  #mhint {
+    position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%);
+    z-index: 30; max-width: 86vw; padding: 10px 16px; border-radius: 12px;
+    background: rgba(23,32,52,.96); border: 1px solid var(--gold); color: var(--fg);
+    font-size: 13px; line-height: 1.6; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  #mhint.show { opacity: 1; }
+
   #start {
     position: fixed; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 14px;
@@ -141,6 +150,7 @@
 
 <canvas id="snow"></canvas>
 <audio id="bgm" loop preload="auto"></audio>
+<div id="mhint">没声音？点一下「音乐」按钮重试<br>微信里请点右上角 ··· → 在浏览器打开</div>
 
 <script>
 window.__META__ = {"cat":{"w":168,"h":152,"cols":14,"rows":2,"frames":28,"durations":[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40],"anchors":[[{"x":90.38,"y":0.97,"w":141.93}],[{"x":90.38,"y":0.97,"w":146.76}],[{"x":86.33,"y":0.97,"w":143.86}],[{"x":82.93,"y":0.97,"w":141.93}],[{"x":78.45,"y":0.0,"w":138.07}],[{"x":77.32,"y":1.94,"w":139.03}],[{"x":76.68,"y":3.87,"w":138.07}],[{"x":74.58,"y":9.68,"w":138.07}],[{"x":74.58,"y":9.68,"w":138.07}],[{"x":74.67,"y":6.78,"w":137.1}],[{"x":75.8,"y":4.84,"w":137.1}],[{"x":78.26,"y":0.97,"w":138.07}],[{"x":77.26,"y":0.97,"w":139.03}],[{"x":77.11,"y":0.97,"w":141.93}],[{"x":77.01,"y":0.97,"w":146.76}],[{"x":77.01,"y":0.97,"w":146.76}],[{"x":80.27,"y":0.97,"w":143.86}],[{"x":84.21,"y":0.97,"w":140.0}],[{"x":89.34,"y":0.0,"w":140.0}],[{"x":90.93,"y":1.94,"w":138.07}],[{"x":91.57,"y":2.9,"w":137.1}],[{"x":94.02,"y":9.68,"w":137.1}],[{"x":94.02,"y":9.68,"w":137.1}],[{"x":93.73,"y":6.78,"w":137.1}],[{"x":92.5,"y":4.84,"w":137.1}],[{"x":90.06,"y":0.97,"w":137.1}],[{"x":90.98,"y":0.97,"w":139.03}],[{"x":91.19,"y":0.97,"w":139.03}]]},"maltese":{"w":200,"h":90,"cols":12,"rows":3,"frames":26,"durations":[130,120,130,120,130,120,130,120,130,120,130,120,130,120,130,120,130,120,130,120,130,120,130,120,130,130],"anchors":[[{"x":43.34,"y":4.79,"w":82.46},{"x":150.04,"y":6.7,"w":72.99}],[{"x":48.38,"y":6.7,"w":89.1},{"x":150.0,"y":4.79,"w":85.31}],[{"x":52.13,"y":2.87,"w":81.52},{"x":149.43,"y":5.74,"w":75.83}],[{"x":50.61,"y":1.91,"w":85.31},{"x":151.85,"y":3.83,"w":76.78}],[{"x":51.06,"y":0.0,"w":85.31},{"x":152.98,"y":4.79,"w":78.67}],[{"x":50.71,"y":1.91,"w":85.31},{"x":151.89,"y":4.79,"w":75.83}],[{"x":47.51,"y":4.79,"w":86.26},{"x":145.76,"y":5.74,"w":77.73}],[{"x":49.59,"y":5.74,"w":86.26},{"x":150.25,"y":5.74,"w":75.83}],[{"x":43.25,"y":3.83,"w":82.46},{"x":149.94,"y":6.7,"w":72.04}],[{"x":43.75,"y":4.79,"w":82.46},{"x":150.31,"y":6.7,"w":72.99}],[{"x":49.01,"y":6.7,"w":90.05},{"x":150.23,"y":5.74,"w":85.31}],[{"x":52.61,"y":2.87,"w":81.52},{"x":149.66,"y":5.74,"w":75.83}],[{"x":53.13,"y":1.91,"w":85.31},{"x":152.63,"y":3.83,"w":78.67}],[{"x":53.14,"y":0.96,"w":85.31},{"x":152.65,"y":3.83,"w":76.78}],[{"x":51.19,"y":1.91,"w":85.31},{"x":152.02,"y":4.79,"w":75.83}],[{"x":47.96,"y":4.79,"w":86.26},{"x":146.05,"y":5.74,"w":77.73}],[{"x":50.18,"y":5.74,"w":86.26},{"x":150.51,"y":5.74,"w":75.83}],[{"x":40.75,"y":4.79,"w":81.52},{"x":150.77,"y":6.7,"w":77.73}],[{"x":49.08,"y":5.74,"w":86.26},{"x":150.53,"y":5.74,"w":75.83}],[{"x":47.01,"y":4.79,"w":86.26},{"x":146.07,"y":5.74,"w":77.73}],[{"x":51.61,"y":2.87,"w":81.52},{"x":149.66,"y":5.74,"w":75.83}],[{"x":52.09,"y":1.91,"w":85.31},{"x":152.63,"y":3.83,"w":78.67}],[{"x":52.16,"y":1.91,"w":85.31},{"x":152.65,"y":3.83,"w":77.73}],[{"x":51.55,"y":1.91,"w":81.52},{"x":149.66,"y":5.74,"w":75.83}],[{"x":47.9,"y":6.7,"w":90.05},{"x":150.21,"y":5.74,"w":85.31}],[{"x":42.69,"y":3.83,"w":82.46},{"x":150.3,"y":6.7,"w":72.04}]]}};
@@ -477,7 +487,6 @@ window.__MUSIC__ = "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzL
       };
       img.src = SHEETS[key];
     });
-    if (MUSIC) bgm.src = MUSIC;
   }
 
   function setCurrent(key) {
@@ -486,10 +495,121 @@ window.__MUSIC__ = "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzL
     layout();
   }
 
-  function startMusic() {
-    if (!musicOn || !bgm.src) return;
+  /* ---------- 音乐 ----------
+     手机上直接把 2MB 的 data: URL 塞给 <audio> 经常放不出来（iOS Safari / 微信内置浏览器尤甚），
+     而且 iPhone 的静音键会连带静音 <audio>。所以：
+       1) base64 解成 Blob，交给 WebAudio 解码播放 —— 不受静音键影响，循环也稳；
+       2) WebAudio 不可用或解码失败时，退回 <audio> + Blob URL。
+     AudioContext 必须在点击回调里同步创建并 resume，否则会被浏览器判为自动播放。 */
+  var audioCtx = null, abuf = null, asrc = null, again = null;
+  var musicState = "idle";      // idle | loading | playing | error
+  var musicHintTimer = 0;
+
+  function dataUrlToBytes(url) {
+    var bin = atob(url.slice(url.indexOf(",") + 1));
+    var n = bin.length, out = new Uint8Array(n);
+    for (var i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function ensureCtx() {
+    if (audioCtx) return audioCtx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      audioCtx = new AC();
+      again = audioCtx.createGain();
+      again.gain.value = 1;
+      again.connect(audioCtx.destination);
+    } catch (e) { audioCtx = null; }
+    return audioCtx;
+  }
+
+  function stopBuffer() {
+    if (!asrc) return;
+    try { asrc.stop(); } catch (e) {}
+    try { asrc.disconnect(); } catch (e) {}
+    asrc = null;
+  }
+
+  function playBuffer() {
+    if (!abuf || !musicOn) return;
+    stopBuffer();
+    asrc = audioCtx.createBufferSource();
+    asrc.buffer = abuf;
+    asrc.loop = true;
+    asrc.connect(again);
+    asrc.start(0);
+    musicState = "playing";
+    setMusicUI("音乐 开", false);
+  }
+
+  function startAudioEl() {
+    if (!bgm.src) {
+      try {
+        bgm.src = URL.createObjectURL(
+          new Blob([dataUrlToBytes(MUSIC)], { type: "audio/mpeg" }));
+      } catch (e) { bgm.src = MUSIC; }
+    }
     var p = bgm.play();
-    if (p && p.catch) p.catch(function () {});
+    if (p && p.then) {
+      p.then(function () { musicState = "playing"; setMusicUI("音乐 开", false); })
+       .catch(function () { musicState = "error"; setMusicUI("音乐 无声", true); showMusicHint(); });
+    }
+  }
+
+  function setMusicUI(text, warn) {
+    bMusic.textContent = text;
+    bMusic.classList.toggle("on", !!warn || !musicOn);
+  }
+
+  function showMusicHint() {
+    var el = document.getElementById("mhint");
+    if (!el) return;
+    el.classList.add("show");
+    clearTimeout(musicHintTimer);
+    musicHintTimer = setTimeout(function () { el.classList.remove("show"); }, 9000);
+  }
+
+  function startMusic() {
+    if (!musicOn || !MUSIC) return;
+    var ctx = ensureCtx();
+    if (!ctx) return startAudioEl();
+    if (ctx.state === "suspended" && ctx.resume) ctx.resume();   // 必须在点击回调里同步调用
+    if (abuf) return playBuffer();
+    if (musicState === "loading") return;
+    musicState = "loading";
+    setMusicUI("音乐 加载中", false);
+    var bytes;
+    try { bytes = dataUrlToBytes(MUSIC); }
+    catch (e) { musicState = "error"; return startAudioEl(); }
+    var settled = false;
+    function fallback() {
+      if (settled) return;
+      settled = true;
+      clearTimeout(decodeTimer);
+      musicState = "error";
+      startAudioEl();
+    }
+    // 兜底：解码卡住超过 6 秒就改用 <audio>，不让界面一直停在「加载中」
+    var decodeTimer = setTimeout(fallback, 6000);
+    ctx.decodeAudioData(
+      bytes.buffer,
+      function (buf) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(decodeTimer);
+        abuf = buf;
+        playBuffer();
+      },
+      fallback
+    );
+  }
+
+  function stopMusic() {
+    stopBuffer();
+    try { bgm.pause(); } catch (e) {}
+    musicState = "idle";
   }
 
   /* ---------- 事件 ---------- */
@@ -513,14 +633,24 @@ window.__MUSIC__ = "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzL
 
   bMusic.addEventListener("click", function () {
     musicOn = !musicOn;
-    bMusic.textContent = musicOn ? "音乐 开" : "音乐 关";
-    bMusic.classList.toggle("on", !musicOn);
-    if (musicOn) startMusic(); else bgm.pause();
+    if (musicOn) {
+      startMusic();
+      if (musicState === "playing") setMusicUI("音乐 开", false);
+    } else {
+      stopMusic();
+      setMusicUI("音乐 关", false);
+    }
   });
 
   msgEl.addEventListener("dblclick", function () {
     showFps = !showFps;
     if (!showFps) fpsEl.textContent = "";
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden || !musicOn || !audioCtx) return;
+    if (audioCtx.state === "suspended" && audioCtx.resume) audioCtx.resume();
+    if (abuf && !asrc) playBuffer();
   });
 
   window.addEventListener("resize", function () {

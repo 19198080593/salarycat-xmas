@@ -19,6 +19,15 @@
 - 双击底部那行字可显示 FPS
 - 网址参数：`?c=maltese`、`?c=kuromi` 指定开场角色；`?demo` 跳过开始遮罩
 
+## 音乐为什么在手机上放不出来（已修）
+
+旧版把 2MB 的 base64 data URL 直接赋给 `<audio src>`，在 iOS Safari 和微信内置浏览器上经常失败，
+而且 iPhone 的静音键会连带静音 `<audio>`。现在的做法：
+
+1. base64 解成字节，交给 **WebAudio** 解码播放（`decodeAudioData` + `BufferSource`）—— 不受静音键影响，循环也稳；
+2. WebAudio 不可用、解码失败或解码超过 6 秒没结果时，自动退回 `<audio>` + Blob URL；
+3. 失败时按钮变成「音乐 无声」并弹出提示条；切回前台会自动恢复播放。
+
 ## 圣诞元素
 
 | 元素 | 做法 |
